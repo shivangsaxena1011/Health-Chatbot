@@ -2,14 +2,16 @@ import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
 
 const AUTH_COOKIE_NAME = 'swasth_session';
-const DEFAULT_AUTH_SECRET = 'swasth_ai_production_resilient_jwt_secret_token_key_2026_secure_hash';
+const MIN_AUTH_SECRET_LENGTH = 16;
 
 function getAuthSecret(): string {
-  const secret = process.env.AUTH_SECRET;
-  if (secret && secret.trim().length >= 16) {
-    return secret.trim();
+  const secret = process.env.AUTH_SECRET?.trim();
+  if (!secret || secret.length < MIN_AUTH_SECRET_LENGTH) {
+    throw new Error(
+      `AUTH_SECRET environment variable must be set and at least ${MIN_AUTH_SECRET_LENGTH} characters long.`
+    );
   }
-  return DEFAULT_AUTH_SECRET;
+  return secret;
 }
 
 export interface SessionUser {
